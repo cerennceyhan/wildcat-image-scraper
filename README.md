@@ -1,127 +1,89 @@
 # 🐆 iStock Wildlife Image Scraper
 
-**[Türkçe](#turkish) | [English](#english)**
+**[Türkçe](#türkçe) | [English](#english)**
 
----
-
-
-## Türkçe
-
-iStock platformundan vahşi kedi türlerinin (kaplan, leopar, puma, vaşak, çita) görsellerini otomatik olarak indiren Python projesi.
-
-### 📝 Proje Hakkında
-
-Bu proje, Selenium kullanarak iStock'tan belirli hayvan türlerine ait görselleri otomatik olarak çeker ve kategorilere ayırarak kaydeder.
-
-**⚠️ ÖNEMLİ UYARI:** Bu proje yalnızca eğitim amaçlıdır. İndirilen görseller iStock'un telif haklarına tabidir ve ticari kullanım için lisans gerektirir.
-
-### 🚀 Kurulum ve Çalıştırma
-
-#### 1. Gerekli Kütüphaneleri Yükleyin
-
-```bash
-pip install selenium requests webdriver-manager
-```
-
-#### 2. Chrome Tarayıcı Yüklü Olmalı
-
-Proje Chrome WebDriver kullanır, Chrome tarayıcının yüklü olması gerekir.
-
-#### 3. Uygulamayı Çalıştırın
-
-```bash
-python webscrapping.py
-```
-
-### 📁 Klasör Yapısı
-
-```
-veri_madenciligi_final/
-├── webscrapping.py            # Ana scraping scripti
-├── kedigiller_verisi/         # Ana veri klasörü
-│   ├── kaplanlar_verisi/      # Kaplan görselleri (gitignore'da)
-│   ├── leopar_verisi/         # Leopar görselleri (gitignore'da)
-│   ├── puma_verisi/           # Puma görselleri (gitignore'da)
-│   ├── vasak_verisi/          # Vaşak görselleri (gitignore'da)
-│   └── cita_verisi/           # Çita görselleri (gitignore'da)
-└── README.md
-```
-
-### ⚠️ Telif Hakları Notu
-
-**Bu repository görselleri içermez!**
-
-- İndirilen tüm görseller **iStock'un telif hakkına** tabidir
-- Görseller `.gitignore` ile engellenmiştir
-- Bu kod **yalnızca eğitim amaçlıdır**
-- Ticari kullanım için iStock'tan lisans almanız gerekmektedir
-
-### 🛠️ Nasıl Çalışır?
-
-1. Selenium ile Chrome tarayıcı açılır (headless mode)
-2. iStock'ta belirlenen hayvan türleri aranır
-3. Her sayfa için görseller bulunur ve indirilir
-4. Görseller türlerine göre `kedigiller_verisi/` klasörü altında ayrı klasörlere kaydedilir
-5. Sayfa sayfa ilerleyerek belirlenen aralıktaki tüm görseller çekilir
-
----
+> ⚠️ **Educational use only.** Images downloaded from iStock are protected by copyright and need a licence for commercial use. This repository contains no images.
 
 ## English
 
-Python project that automatically downloads images of wild cat species (tiger, leopard, puma, lynx, cheetah) from iStock platform.
+Downloads search-result images of wild cat species (tiger, leopard, puma, lynx, cheetah) from iStock using Selenium, one folder per species.
 
-### 📝 About the Project
-
-This project automatically scrapes images of specific animal species from iStock using Selenium and saves them categorized by species.
-
-**⚠️ IMPORTANT WARNING:** This project is for educational purposes only. Downloaded images are subject to iStock's copyright and require licensing for commercial use.
-
-### 🚀 Installation and Running
-
-#### 1. Install Required Libraries
+### Setup
 
 ```bash
-pip install selenium requests webdriver-manager
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-#### 2. Chrome Browser Must Be Installed
+Google Chrome must be installed (the matching driver is downloaded automatically).
 
-The project uses Chrome WebDriver, Chrome browser must be installed.
-
-#### 3. Run the Application
+### Usage
 
 ```bash
-python webscrapping.py
+python -m wildcat_scraper --species lynx                  # defaults: pages 1-20
+python -m wildcat_scraper --species puma --start 1 --end 5
+python -m wildcat_scraper --query "snow leopard" --folder snow_leopard_verisi
+python -m wildcat_scraper --help
 ```
 
-### 📁 Folder Structure
+Images are saved to `kedigiller_verisi/<species_folder>/` (git-ignored).
+
+| Option | Default | Description |
+|---|---|---|
+| `--species` | `lynx` | `tiger`, `leopard`, `puma`, `lynx`, `cheetah` |
+| `--query` | species phrase | custom search phrase |
+| `--folder` | species folder | output sub-folder name |
+| `--output-dir` | `kedigiller_verisi` | base output directory |
+| `--start` / `--end` | `1` / `20` | page range |
+| `--delay` | `1` | seconds between pages |
+| `--show-browser` | off | run Chrome with a visible window |
+
+### Project layout
 
 ```
-veri_madenciligi_final/
-├── webscrapping.py            # Main scraping script
-├── kedigiller_verisi/         # Main data folder
-│   ├── kaplanlar_verisi/      # Tiger images (in gitignore)
-│   ├── leopar_verisi/         # Leopard images (in gitignore)
-│   ├── puma_verisi/           # Puma images (in gitignore)
-│   ├── vasak_verisi/          # Lynx images (in gitignore)
-│   └── cita_verisi/           # Cheetah images (in gitignore)
-└── README.md
+wildcat_scraper/
+├── cli.py        # argument parsing and entry point
+├── scraper.py    # Selenium + download logic
+└── __main__.py   # enables `python -m wildcat_scraper`
+tests/            # pytest suite (no network or browser needed)
 ```
 
-### ⚠️ Copyright Notice
+### Tests
 
-**This repository does not contain images!**
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
 
-- All downloaded images are **subject to iStock's copyright**
-- Images are blocked by `.gitignore`
-- This code is **for educational purposes only**
-- You need to obtain a license from iStock for commercial use
+---
 
-### 🛠️ How It Works
+## Türkçe
 
-1. Opens Chrome browser with Selenium (headless mode)
-2. Searches for specified animal species on iStock
-3. Finds and downloads images from each page
-4. Saves images in separate folders under `kedigiller_verisi/` by species
-5. Iterates through pages to collect all images in the specified range
+Selenium kullanarak iStock arama sonuçlarından vahşi kedi türlerinin (kaplan, leopar, puma, vaşak, çita) görsellerini tür başına ayrı klasöre indirir.
 
+### Kurulum
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Google Chrome yüklü olmalıdır (sürücü otomatik indirilir).
+
+### Kullanım
+
+```bash
+python -m wildcat_scraper --species lynx                  # varsayılan: 1-20. sayfalar
+python -m wildcat_scraper --species puma --start 1 --end 5
+python -m wildcat_scraper --query "snow leopard" --folder snow_leopard_verisi
+python -m wildcat_scraper --help
+```
+
+Görseller `kedigiller_verisi/<tür_klasörü>/` altına kaydedilir (`.gitignore`'dadır). Seçeneklerin açıklaması yukarıdaki tablodadır.
+
+### Testler
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
